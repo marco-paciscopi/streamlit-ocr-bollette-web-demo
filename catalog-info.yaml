@@ -1,0 +1,21 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: datalens-bollette-model
+  description: This is a web service that provides a REST API for extracting data from bill utilities documents leveraging DocumentAI and Gemini.
+  annotations:
+    github.com/project-slug: BIPxTech-Plenitude/datalens-bollette-model
+  tags:
+    - python
+    - plenitude
+    - gcp
+    - fastapi
+    - cloudrun
+    - documentai
+    - vertexai
+
+spec:
+  type: service
+  lifecycle: production
+  owner: datalens_maintainers
+  system: datalens

@@ -1,0 +1,11 @@
+*.zip
+.vscode
+__pycache__
+data
+data_es
+*.csv
+credentials.json
+secrets.toml
+.ruff_cache
+.pytest_cache
+.venv
