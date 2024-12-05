@@ -1,0 +1,19 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: datalens-bollette-model-evaluation-web
+  description: This is a web service that provides a REST API for returning ground truth data from bill utilities documents.
+  annotations:
+    github.com/project-slug: BIPxTech-Plenitude/datalens-bollette-model-evaluation-web
+  tags:
+    - python
+    - plenitude
+    - gcp
+    - fastapi
+    - cloudrun
+
+spec:
+  type: service
+  lifecycle: production
+  owner: datalens_maintainers
+  system: datalens

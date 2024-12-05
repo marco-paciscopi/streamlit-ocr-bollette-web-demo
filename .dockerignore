@@ -1,0 +1,11 @@
+Dockerfile
+.dockerignore
+.gitignore
+__pycache__
+.pytest_cache
+.github
+env
+notebooks
+docs
+tests
+.azure
