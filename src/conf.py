@@ -4,7 +4,7 @@ import os
 from pydantic import BaseModel
 
 # Env vars
-BASE_ROUTE = "/BillOCR/v1"
+BASE_ROUTE = "/BillOCR/feedback/v1"
 LOGGING_LEVEL = (
     os.environ.get("LOGGING_LEVEL") if os.environ.get("LOGGING_LEVEL") else "DEBUG"
 )
