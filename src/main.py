@@ -1,3 +1,5 @@
+import copy
+import hashlib
 import logging
 import uuid
 from typing import Annotated, Any, Callable
@@ -9,12 +11,35 @@ from fastapi import (
     Header,
     Request,
     Response,
+    responses,
     status,
 )
 from fastapi.exceptions import HTTPException
 
 from src.utils.sanitize import sanitize_dict
 from src.conf import BASE_ROUTE, LOGGING_LEVEL, Bill
+
+
+def hash_case_insensitive(value: str) -> str:
+    """
+    Returns a SHA-256 hash of the input string, case-insensitive.
+    """
+    if not isinstance(value, str):
+        return value
+    return hashlib.sha256(value.lower().encode("utf-8")).hexdigest()
+
+
+def mask_sensitive_fields(results: dict) -> dict:
+    """
+    Returns a copy of results with sensitive fields hashed (case-insensitive).
+    """
+    masked = copy.deepcopy(results)
+    extracted = masked.get("extracted_fields", {})
+    for key in ("name", "surname", "fiscal_code"):
+        if key in extracted and extracted[key]:
+            extracted[key] = hash_case_insensitive(extracted[key])
+    return masked
+
 
 # Setup logging
 client = google.cloud.logging.Client()
@@ -102,10 +127,11 @@ async def main(
             detail=error_message,
         )
 
-    bill_sanitized = sanitize_dict(bill.dict())
+    bill_sanitized = sanitize_dict(bill.model_dump())
+    bill_masked = mask_sensitive_fields(bill_sanitized)
 
     logging.info(
-        bill_sanitized,
+        bill_masked,
         extra={
             "labels": {
                 "x_api_key": x_api_key,
@@ -119,4 +145,8 @@ async def main(
         "END - processing request with UUID: %s",
         request_uuid,
         extra={"request_uuid": request_uuid},
+    )
+
+    return responses.JSONResponse(
+        content=bill_sanitized, status_code=status.HTTP_200_OK
     )

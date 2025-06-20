@@ -1,3 +1,4 @@
+from typing import Optional
 import enum
 import os
 
@@ -32,17 +33,17 @@ class ExtractedFields(BaseModel):
     start_of_delivery: bool
 
     # GAS FIELDS
-    pdr: str | None = None
-    use_type: str | None = None
-    gas_total_annual_consumption: float | None = None
+    pdr: Optional[str] = None
+    use_type: Optional[str] = None
+    gas_total_annual_consumption: Optional[float] = None
 
     # POWER FIELDS
-    pod: str | None = None
-    engaged_power: float | None = None
-    power_total_annual_consumption: float | None = None
-    power_F1_annual_consumption: float | None = None
-    power_F2_annual_consumption: float | None = None
-    power_F3_annual_consumption: float | None = None
+    pod: Optional[str] = None
+    engaged_power: Optional[float] = None
+    power_total_annual_consumption: Optional[float] = None
+    power_F1_annual_consumption: Optional[float] = None
+    power_F2_annual_consumption: Optional[float] = None
+    power_F3_annual_consumption: Optional[float] = None
 
 
 class Bill(BaseModel):
