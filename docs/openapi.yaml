@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: DataLens Bollette - Feedback OCR Service
+  version: "1.0.0"
+  description: |
+    REST API to receive and save changes to fields extracted by the OCR service from energy bills.
+    - Validates and sanitizes input using Pydantic.
+    - Logs every request to Google Cloud Logging.
+    - Rejects requests with disallowed headers.
+    - Saves data to a BigQuery table.
+    - Returns the received (sanitized) JSON in case of success.
+servers:
+  - url: https://enigaseluce-evd.eniplenitude.com/ocr-api/BillOCRFeedback/v1
+    description: DEV
+  - url: https://enigaseluce-evq.eniplenitude.com/ocr-api/BillOCRFeedback/v1
+    description: PRE-PROD
+  - url: https://enigaseluce-evp.eniplenitude.com/ocr-api/BillOCRFeedback/v1
+    description: PROD
+paths:
+  /:
+    post:
+      summary: Receives the ground truth data of a bill
+      operationId: postBillFeedback
+      tags:
+        - BillOCRFeedback
+      parameters:
+        - name: host
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: "^ilb-(non|pre)?prod\.internal\.gcp$"
+          description: Request host (SSRF control)
+        - name: x_forwarded_for
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Must be empty or not contain disallowed domains
+        - name: x_api_key
+          in: header
+          required: false
+          schema:
+            type: string
+          description: API key (can be empty)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Bill"
+      responses:
+        "200":
+          description: Request accepted, returns the sanitized JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+        "400":
+          description: Invalid request (e.g., invalid headers)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Bill:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Request UUID, must be the same as the OCR service request
+        extracted_fields:
+          $ref: "#/components/schemas/ExtractedFields"
+      required:
+        - uuid
+        - extracted_fields
+    ExtractedFields:
+      type: object
+      properties:
+        name:
+          type: string
+        surname:
+          type: string
+        odonym_meter_address:
+          type: string
+        toponym_meter_address:
+          type: string
+        number_meter_address:
+          type: string
+        cap_meter_address:
+          type: string
+        city_meter_address:
+          type: string
+        province_meter_address:
+          type: string
+        fiscal_code:
+          type: string
+        commodity:
+          type: string
+          enum: [dual, gas, power]
+        start_of_delivery:
+          type: boolean
+        pdr:
+          type: string
+          nullable: true
+        use_type:
+          type: string
+          nullable: true
+        gas_total_annual_consumption:
+          type: number
+          format: float
+          nullable: true
+        pod:
+          type: string
+          nullable: true
+        engaged_power:
+          type: number
+          format: float
+          nullable: true
+        power_total_annual_consumption:
+          type: number
+          format: float
+          nullable: true
+        power_F1_annual_consumption:
+          type: number
+          format: float
+          nullable: true
+        power_F2_annual_consumption:
+          type: number
+          format: float
+          nullable: true
+        power_F3_annual_consumption:
+          type: number
+          format: float
+          nullable: true
+      required:
+        - name
+        - surname
+        - odonym_meter_address
+        - toponym_meter_address
+        - number_meter_address
+        - cap_meter_address
+        - city_meter_address
+        - province_meter_address
+        - fiscal_code
+        - commodity
+        - start_of_delivery
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
