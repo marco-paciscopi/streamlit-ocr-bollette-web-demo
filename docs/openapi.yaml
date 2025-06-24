@@ -24,25 +24,31 @@ paths:
       tags:
         - BillOCRFeedback
       parameters:
-        - name: host
+        - name: Host
           in: header
           required: true
           schema:
             type: string
             pattern: "^ilb-(non|pre)?prod\\.internal\\.gcp$"
           description: Request host (SSRF control)
-        - name: x_forwarded_for
+        - name: x-forwarded-for
           in: header
           required: true
           schema:
             type: string
           description: Must be empty or not contain disallowed domains
-        - name: x_api_key
+        - name: x-api-key
           in: header
           required: false
           schema:
             type: string
           description: API key (can be empty)
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Bearer token for authentication
       requestBody:
         required: true
         content:
