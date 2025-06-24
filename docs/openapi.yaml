@@ -29,7 +29,7 @@ paths:
           required: true
           schema:
             type: string
-            pattern: "^ilb-(non|pre)?prod\.internal\.gcp$"
+            pattern: "^ilb-(non|pre)?prod\\.internal\\.gcp$"
           description: Request host (SSRF control)
         - name: x_forwarded_for
           in: header
